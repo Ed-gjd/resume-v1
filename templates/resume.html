@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>{{ r.title }}</title>
+<style>
+  /* ===== 基础（两模板共用） ===== */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Noto Sans CJK SC", "WenQuanYi Zen Hei", sans-serif; color: #222; line-height: 1.55; }
+  a { color: #2563eb; text-decoration: none; }
+  .name { font-size: 26px; font-weight: 700; letter-spacing: 2px; }
+  .headline { font-size: 14px; color: #555; margin-top: 2px; }
+  .meta { font-size: 12px; color: #666; margin-top: 4px; }
+  h2.sec {
+    font-size: 15px; font-weight: 700; margin: 14px 0 6px;
+    padding-bottom: 3px; border-bottom: 2px solid #2563eb; color: #1e40af;
+  }
+  .item { margin-bottom: 8px; }
+  .item-head { font-size: 13px; font-weight: 600; }
+  .item .range { float: right; color: #666; font-weight: 400; font-size: 12px; }
+  .item .desc { font-size: 12px; color: #333; margin-top: 2px; }
+  .skills span {
+    display: inline-block; font-size: 12px; background: #eef2ff;
+    color: #1e40af; border-radius: 3px; padding: 1px 7px; margin: 2px 4px 2px 0;
+  }
+
+  /* ===== 模板 classic（两栏：左姓名/简介/技能，右经历/教育/项目） ===== */
+  body.t-classic .page { width: 210mm; min-height: 297mm; padding: 14mm 16mm; }
+  body.t-classic .header { margin-bottom: 6mm; }
+  body.t-classic .grid { position: relative; }
+  body.t-classic .left { width: 62mm; position: absolute; left: 0; top: 0; }
+  body.t-classic .right { margin-left: 70mm; }
+  body.t-classic h2.sec { border-color: #1e40af; }
+
+  /* ===== 模板 modern（单栏居中，强调色换琥珀） ===== */
+  body.t-modern { background: #fafaf9; }
+  body.t-modern .page { width: 210mm; min-height: 297mm; padding: 16mm 20mm; }
+  body.t-modern .card {
+    background: #fff; border: 1px solid #e7e5e4; border-radius: 6px;
+    padding: 10mm 14mm; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+  }
+  body.t-modern .header { text-align: center; margin-bottom: 5mm; }
+  body.t-modern .headline { color: #92400e; }
+  body.t-modern .meta { text-align: center; }
+  body.t-modern h2.sec { border-color: #d97706; color: #92400e; }
+  body.t-modern .skills { text-align: center; }
+  body.t-modern .skills span { background: #fffbeb; color: #92400e; }
+</style>
+</head>
+<body class="t-{{ r.template }}">
+  <div class="page">
+    <div class="{% if r.template == 'modern' %}card{% endif %}">
+
+      <!-- 头部 -->
+      <div class="header">
+        <div class="name">{{ r.name }}</div>
+        {% if r.headline %}<div class="headline">{{ r.headline }}</div>{% endif %}
+        <div class="meta">
+          {%- for x in [r.email, r.phone, r.location] if x -%}
+            {{ x }}{% if not loop.last %} · {% endif %}
+          {%- endfor -%}
+        </div>
+      </div>
+
+      <!-- 两栏布局：classic 用左栏+右栏，modern 顺序排 -->
+      <div class="grid">
+        {% if r.template == 'classic' %}<div class="left">{% endif %}
+
+        {% if r.summary %}
+        <h2 class="sec">简介</h2>
+        <div class="desc">{{ r.summary }}</div>
+        {% endif %}
+
+        {% if r.skills %}
+        <h2 class="sec">技能</h2>
+        <div class="skills">
+          {%- for s in r.skills -%}<span>{{ s }}</span>{%- endfor -%}
+        </div>
+        {% endif %}
+
+        {% if r.experiences %}
+        <h2 class="sec">工作经历</h2>
+        {% for x in r.experiences %}
+        <div class="item">
+          <div class="item-head">{{ x.role }} · {{ x.company }}
+            <span class="range">{{ x.start_date }} - {{ x.end_date }}</span>
+          </div>
+          {% if x.desc_text %}<div class="desc">{{ x.desc_text }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% if r.educations %}
+        <h2 class="sec">教育背景</h2>
+        {% for x in r.educations %}
+        <div class="item">
+          <div class="item-head">{{ x.degree }} · {{ x.school }}
+            <span class="range">{{ x.start_date }} - {{ x.end_date }}</span>
+          </div>
+          {% if x.desc_text %}<div class="desc">{{ x.desc_text }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% if r.projects %}
+        <h2 class="sec">项目经验</h2>
+        {% for x in r.projects %}
+        <div class="item">
+          <div class="item-head">{{ x.name }}{% if x.url %} · <a href="{{ x.url }}">{{ x.url }}</a>{% endif %}</div>
+          {% if x.desc_text %}<div class="desc">{{ x.desc_text }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% if r.template == 'classic' %}</div>{% endif %}
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>
